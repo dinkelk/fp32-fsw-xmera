@@ -6,7 +6,7 @@
 # This file sets:
 #   • -march=rv32imaf_zicsr -mabi=ilp32f
 #   • For Debug:   -Og -g
-#   • For Release: -O3 -DNDEBUG
+#   • For Release: -Os -DNDEBUG
 # and forces try_compile() to build only a STATIC_LIBRARY.
 
 # 1) Cross-compile for a generic (no-OS) target
@@ -22,6 +22,13 @@ set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 # 4) Common arch/ABI flags (single string)
 set(RISCV_ARCH_FLAGS "-march=rv32imaf_zicsr -mabi=ilp32f")
 
+# Do not contract a multiply and an add into one fused instruction. The
+# target has fmadd and GCC uses it from -O2 on, which rounds once where
+# the separate operations round twice. The host builds that the
+# algorithms are verified on do not contract, so this keeps the target
+# results the same as theirs.
+set(RISCV_FP_FLAGS "-ffp-contract=off")
+
 # 5) Ensure CMAKE_BUILD_TYPE is set (default to Release)
 if(NOT DEFINED CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE "Release" CACHE STRING "Choose Debug or Release" FORCE)
@@ -32,12 +39,12 @@ message(STATUS "RISC-V toolchain: build type = ${BUILD_TYPE_UPPER}")
 # 6) Append into <LANG>_FLAGS_<CONFIG> without semicolons
 if(BUILD_TYPE_UPPER STREQUAL "DEBUG")
   message(STATUS "Applying RISC-V Debug flags")
-  string(APPEND CMAKE_C_FLAGS_DEBUG   " ${RISCV_ARCH_FLAGS} -Og -g -ffreestanding")
-  string(APPEND CMAKE_CXX_FLAGS_DEBUG " ${RISCV_ARCH_FLAGS} -Og -g -ffreestanding")
+  string(APPEND CMAKE_C_FLAGS_DEBUG   " ${RISCV_ARCH_FLAGS} ${RISCV_FP_FLAGS} -Og -g -ffreestanding")
+  string(APPEND CMAKE_CXX_FLAGS_DEBUG " ${RISCV_ARCH_FLAGS} ${RISCV_FP_FLAGS} -Og -g -ffreestanding")
   string(APPEND CMAKE_EXE_LINKER_FLAGS_DEBUG " ${RISCV_ARCH_FLAGS}")
 else()
   message(STATUS "Applying RISC-V Release flags")
-  string(APPEND CMAKE_C_FLAGS_RELEASE   " ${RISCV_ARCH_FLAGS} -Os -DNDEBUG -ffreestanding")
-  string(APPEND CMAKE_CXX_FLAGS_RELEASE " ${RISCV_ARCH_FLAGS} -Os -DNDEBUG -ffreestanding")
+  string(APPEND CMAKE_C_FLAGS_RELEASE   " ${RISCV_ARCH_FLAGS} ${RISCV_FP_FLAGS} -Os -DNDEBUG -ffreestanding")
+  string(APPEND CMAKE_CXX_FLAGS_RELEASE " ${RISCV_ARCH_FLAGS} ${RISCV_FP_FLAGS} -Os -DNDEBUG -ffreestanding")
   string(APPEND CMAKE_EXE_LINKER_FLAGS_RELEASE " ${RISCV_ARCH_FLAGS}")
 endif()
