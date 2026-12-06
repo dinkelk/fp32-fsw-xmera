@@ -6,7 +6,7 @@
 # This file sets:
 #   • -march=rv32imaf_zicsr -mabi=ilp32f
 #   • For Debug:   -Og -g
-#   • For Release: -Os -DNDEBUG
+#   • For Release: -O2 -DNDEBUG
 # and forces try_compile() to build only a STATIC_LIBRARY.
 
 # 1) Cross-compile for a generic (no-OS) target
@@ -44,7 +44,7 @@ if(BUILD_TYPE_UPPER STREQUAL "DEBUG")
   string(APPEND CMAKE_EXE_LINKER_FLAGS_DEBUG " ${RISCV_ARCH_FLAGS}")
 else()
   message(STATUS "Applying RISC-V Release flags")
-  string(APPEND CMAKE_C_FLAGS_RELEASE   " ${RISCV_ARCH_FLAGS} ${RISCV_FP_FLAGS} -Os -DNDEBUG -ffreestanding")
-  string(APPEND CMAKE_CXX_FLAGS_RELEASE " ${RISCV_ARCH_FLAGS} ${RISCV_FP_FLAGS} -Os -DNDEBUG -ffreestanding")
+  string(APPEND CMAKE_C_FLAGS_RELEASE   " ${RISCV_ARCH_FLAGS} ${RISCV_FP_FLAGS} -O2 -DNDEBUG -ffreestanding")
+  string(APPEND CMAKE_CXX_FLAGS_RELEASE " ${RISCV_ARCH_FLAGS} ${RISCV_FP_FLAGS} -O2 -DNDEBUG -ffreestanding")
   string(APPEND CMAKE_EXE_LINKER_FLAGS_RELEASE " ${RISCV_ARCH_FLAGS}")
 endif()
